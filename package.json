@@ -1,0 +1,14 @@
+{
+  "name": "mediahub-upload-system",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/web",
+    "apps/mobile",
+    "packages/contracts"
+  ],
+  "scripts": {
+    "check:structure": "bash scripts/check-structure.sh",
+    "docs:print": "bash scripts/print-docs.sh"
+  }
+}

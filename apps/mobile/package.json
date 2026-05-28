@@ -1,0 +1,13 @@
+{
+  "name": "@mediahub/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "react-native start"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-native": "0.76.1",
+    "@mediahub/contracts": "0.1.0"
+  }
+}

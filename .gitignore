@@ -1,0 +1,33 @@
+# Node
+node_modules/
+.npm/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+coverage/
+
+# Logs
+*.log
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# React Native
+android/.gradle/
+android/app/build/
+ios/build/
+ios/Pods/
+
+# Symfony
+apps/api/var/cache/
+apps/api/var/log/
+apps/api/vendor/
+apps/api/.env.local
+
+# IDE
+.vscode/settings.json
+.DS_Store
