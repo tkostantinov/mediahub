@@ -6,6 +6,8 @@ namespace App\Service;
 
 final class ChunkTrackingService
 {
+    private const STATE_TTL_SECONDS = 86400;
+
     public function __construct(private ChunkStorageService $chunkStorage)
     {
     }
@@ -80,11 +82,21 @@ final class ChunkTrackingService
 
     public function hasState(string $uploadId): bool
     {
+        $redis = $this->getRedisClient();
+        if ($redis !== null) {
+            return $redis->exists($this->redisKey($uploadId)) > 0;
+        }
+
         return is_file($this->getStatePath($uploadId));
     }
 
     public function removeState(string $uploadId): void
     {
+        $redis = $this->getRedisClient();
+        if ($redis !== null) {
+            $redis->del($this->redisKey($uploadId));
+        }
+
         $path = $this->getStatePath($uploadId);
         if (is_file($path)) {
             @unlink($path);
@@ -101,8 +113,24 @@ final class ChunkTrackingService
         return sprintf('%s/%s.json', $this->chunkStorage->getStateDirectory(), $uploadId);
     }
 
+    private function redisKey(string $uploadId): string
+    {
+        return sprintf('upload:%s:state', $uploadId);
+    }
+
     private function requireState(string $uploadId): array
     {
+        $redis = $this->getRedisClient();
+        if ($redis !== null) {
+            $raw = $redis->get($this->redisKey($uploadId));
+            if (is_string($raw)) {
+                $decoded = json_decode($raw, true);
+                if (is_array($decoded)) {
+                    return $decoded;
+                }
+            }
+        }
+
         $path = $this->getStatePath($uploadId);
         if (!is_file($path)) {
             throw new \RuntimeException('UPLOAD_NOT_FOUND');
@@ -118,9 +146,57 @@ final class ChunkTrackingService
 
     private function writeState(string $uploadId, array $state): void
     {
+        $redis = $this->getRedisClient();
+        if ($redis !== null) {
+            $redis->setex(
+                $this->redisKey($uploadId),
+                self::STATE_TTL_SECONDS,
+                json_encode($state, JSON_THROW_ON_ERROR)
+            );
+            return;
+        }
+
+        $this->chunkStorage->ensureBaseDirectories();
         file_put_contents(
             $this->getStatePath($uploadId),
             json_encode($state, JSON_THROW_ON_ERROR)
         );
+    }
+
+    private function getRedisClient(): ?object
+    {
+        $redisClass = '\\Redis';
+        if (!class_exists($redisClass)) {
+            return null;
+        }
+
+        static $redis = null;
+        static $attempted = false;
+        if ($attempted) {
+            return $redis;
+        }
+        $attempted = true;
+
+        $dsn = $_ENV['REDIS_URL'] ?? getenv('REDIS_URL') ?: 'redis://127.0.0.1:6379';
+        $parts = parse_url($dsn);
+        if (!is_array($parts) || !isset($parts['host'])) {
+            return null;
+        }
+
+        $host = (string) $parts['host'];
+        $port = isset($parts['port']) ? (int) $parts['port'] : 6379;
+
+        $client = new $redisClass();
+
+        try {
+            if (!$client->connect($host, $port, 1.5)) {
+                return null;
+            }
+        } catch (\Throwable) {
+            return null;
+        }
+
+        $redis = $client;
+        return $redis;
     }
 }
