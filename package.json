@@ -9,6 +9,24 @@
   ],
   "scripts": {
     "check:structure": "bash scripts/check-structure.sh",
-    "docs:print": "bash scripts/print-docs.sh"
+    "docs:print": "bash scripts/print-docs.sh",
+    "run:api": "cd apps/api && php -S 127.0.0.1:8000 -t public public/index.php",
+    "run:api:docker": "docker compose up -d api",
+    "run:infra": "docker compose up -d redis postgres",
+    "run:infra:all": "docker compose up -d",
+    "run:web": "npm run --workspace apps/web dev",
+    "run:mobile": "npm run --workspace apps/mobile start",
+    "test:web": "npm run --workspace apps/web test",
+    "test:mobile": "npm run --workspace apps/mobile test -- --runInBand",
+    "test:mobile:detox:build": "npm run --workspace apps/mobile detox:build:android",
+    "test:mobile:detox": "npm run --workspace apps/mobile detox:test:android",
+    "test:api": "cd apps/api && composer test",
+    "test:api:docker": "docker compose run --rm api composer test",
+    "test:e2e": "playwright test",
+    "test:stress": "sh -c 'docker run --rm --network host -e API_URL=${API_URL:-http://127.0.0.1:8000} -e K6_SHORT=${K6_SHORT:-0} -v \"$PWD/tests/k6:/scripts\" grafana/k6 run /scripts/stress-upload.js'",
+    "test": "npm run test:web && npm run test:mobile && npm run test:api"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.54.2"
   }
 }

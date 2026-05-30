@@ -1,5 +1,24 @@
-version: "3.9"
 services:
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: mediahub-api
+    environment:
+      APP_ENV: dev
+      APP_DEBUG: "1"
+      APP_SECRET: change-me
+      DATABASE_URL: postgresql://mediahub:mediahub@postgres:5432/mediahub
+      REDIS_URL: redis://redis:6379
+      UPLOAD_BASE_PATH: var/uploads
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+      - postgres
+    volumes:
+      - api_uploads:/app/var/uploads
+
   redis:
     image: redis:7-alpine
     container_name: mediahub-redis
@@ -20,3 +39,4 @@ services:
 
 volumes:
   pgdata:
+  api_uploads:

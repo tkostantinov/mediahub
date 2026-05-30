@@ -32,21 +32,29 @@ export default function App() {
   }
 
   return (
-    <SafeAreaView>
+    <SafeAreaView testID="screen-root">
       <View style={{ padding: 20 }}>
-        <Text style={{ fontSize: 24, fontWeight: '700' }}>MediaHub Mobile</Text>
-        <Text>Chunk size: {CHUNK_SIZE_BYTES}</Text>
-        <Text>Parallel uploads: {MAX_PARALLEL_UPLOADS}</Text>
+        <Text testID="title" style={{ fontSize: 24, fontWeight: '700' }}>MediaHub Mobile</Text>
+        <Text testID="chunk-size">Chunk size: {CHUNK_SIZE_BYTES}</Text>
+        <Text testID="parallel-uploads">Parallel uploads: {MAX_PARALLEL_UPLOADS}</Text>
         <View style={{ marginTop: 12, gap: 10 }}>
-          <Pressable onPress={pickLibrary} style={{ padding: 12, borderWidth: 1, borderRadius: 8 }}>
+          <Pressable
+            testID="pick-library-button"
+            onPress={pickLibrary}
+            style={{ padding: 12, borderWidth: 1, borderRadius: 8 }}
+          >
             <Text>Pick from library</Text>
           </Pressable>
-          <Pressable onPress={capturePhoto} style={{ padding: 12, borderWidth: 1, borderRadius: 8 }}>
+          <Pressable
+            testID="capture-photo-button"
+            onPress={capturePhoto}
+            style={{ padding: 12, borderWidth: 1, borderRadius: 8 }}
+          >
             <Text>Capture photo</Text>
           </Pressable>
         </View>
 
-        <View style={{ marginTop: 16 }}>
+        <View testID="picked-list" style={{ marginTop: 16 }}>
           {picked.map((item) => (
             <Text key={item.uri}>{item.name} ({item.type})</Text>
           ))}

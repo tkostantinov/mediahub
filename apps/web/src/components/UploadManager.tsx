@@ -1,6 +1,5 @@
 import {
   CHUNK_SIZE_BYTES,
-  MAX_FILE_SIZE_BYTES,
   MAX_FILES_PER_BATCH,
   MAX_PARALLEL_UPLOADS,
   MAX_UPLOAD_RETRIES,
@@ -9,6 +8,7 @@ import {
 import SparkMD5 from 'spark-md5';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { finalizeUpload, initiateUpload, uploadChunk } from '../lib/uploadApi';
+import { validateIncomingFiles } from '../lib/validation';
 
 type LocalUpload = {
   localId: string;
@@ -62,32 +62,6 @@ export function UploadManager() {
 
   function updateUpload(localId: string, updater: (upload: LocalUpload) => LocalUpload): void {
     setUploads((prev) => prev.map((upload) => (upload.localId === localId ? updater(upload) : upload)));
-  }
-
-  function validateIncomingFiles(incoming: File[]): { accepted: File[]; messages: string[] } {
-    const accepted: File[] = [];
-    const messages: string[] = [];
-    const remainingSlots = Math.max(0, MAX_FILES_PER_BATCH - uploads.length);
-
-    if (incoming.length > remainingSlots) {
-      messages.push(`Only ${remainingSlots} more file(s) can be added.`);
-    }
-
-    for (const file of incoming.slice(0, remainingSlots)) {
-      if (file.size > MAX_FILE_SIZE_BYTES) {
-        messages.push(`${file.name}: file too large`);
-        continue;
-      }
-
-      if (!(file.type.startsWith('image/') || file.type.startsWith('video/'))) {
-        messages.push(`${file.name}: invalid type`);
-        continue;
-      }
-
-      accepted.push(file);
-    }
-
-    return { accepted, messages };
   }
 
   async function sendChunkWithRetry(
@@ -198,7 +172,7 @@ export function UploadManager() {
 
   function onPickFiles(event: React.ChangeEvent<HTMLInputElement>): void {
     const incoming = Array.from(event.target.files ?? []);
-    const { accepted, messages } = validateIncomingFiles(incoming);
+    const { accepted, messages } = validateIncomingFiles(incoming, uploads.length);
 
     if (messages.length > 0) {
       setErrors((prev) => [...messages, ...prev].slice(0, 10));
