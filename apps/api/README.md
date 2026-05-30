@@ -4,6 +4,40 @@
 
 Backend API for chunked uploads, file assembly, validation, deduplication, and status tracking.
 
+## Run Locally
+
+1. Start infrastructure from repository root:
+
+	docker compose up -d
+
+2. Start the API from this folder:
+
+	php -S 127.0.0.1:8000 -t public public/index.php
+
+3. Verify API is up:
+
+	curl http://127.0.0.1:8000/health
+
+## Full Project Run
+
+From repository root:
+
+1. API:
+
+	npm run run:api
+
+2. Web:
+
+	npm run run:web
+
+3. Mobile Metro:
+
+	npm run run:mobile
+
+4. Android app (with emulator/device running):
+
+	npm run --workspace apps/mobile android
+
 ## Implemented
 
 1. Initiate/chunk/finalize/status endpoints
